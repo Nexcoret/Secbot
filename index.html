@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kraibe · Asistente Técnico</title>
+<link rel="icon" type="image/png" href="https://res.cloudinary.com/dway4iqeh/image/upload/v1787229163/WhatsApp_Image_2026-08-20_at_08.16.18-removebg-preview_qglmzh.png">
+<link rel="apple-touch-icon" href="https://res.cloudinary.com/dway4iqeh/image/upload/v1787229163/WhatsApp_Image_2026-08-20_at_08.16.18-removebg-preview_qglmzh.png">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700;800&family=Montserrat:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy: #F0F2F5;
+    --navy-800: #FFFFFF;
+    --navy-700: #F7F8FA;
+    --teal: #25D366;
+    --teal-dim: #1EBE59;
+    --text: #111B21;
+    --muted: #667781;
+    --amber: #FFB020;
+    --danger: #E5484D;
+    --line: #E5E7EB;
+    --bubble-user: #D9FDD3;
+    --bubble-bot: #FFFFFF;
+    --wa-header: #FFFFFF;
+    --chat-bg: #EAE6DF;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html,body{height:100%; height:100dvh;}
+  body{
+    background:var(--navy);
+    color:var(--text);
+    font-family:'Montserrat', sans-serif;
+    height:100vh;
+    height:100dvh;
+    display:flex;
+    flex-direction:column;
+    overflow:hidden;
+  }
+  .mono{font-family:'JetBrains Mono', monospace;}
+
+  /* ---------- corner bracket motif (kept subtle for admin panel) ---------- */
+  .bracket{
+    position:relative;
+    border:1px solid var(--line);
+    background:var(--navy-800);
+    border-radius:10px;
+  }
+  .bracket::before, .bracket::after,
+  .bracket .bl, .bracket .br{
+    content:none;
+  }
+
+  /* ---------- header ---------- */
+  header{
+    display:flex; align-items:center; justify-content:center;
+    padding:0 24px;
+    border-bottom:1px solid var(--line);
+    background:var(--wa-header);
+    box-shadow:0 1px 2px rgba(0,0,0,0.06);
+    position:sticky; top:0; z-index:20;
+    position:relative;
+  }
+  .brand{display:flex; align-items:center; justify-content:center; width:100%;}
+  .brand-mark{
+    width:420px; height:420px;
+    display:flex; align-items:center; justify-content:center;
+    margin:-110px 0;
+  }
+  .brand-mark img{ width:100%; height:100%; object-fit:contain; }
+
+  nav{display:flex; gap:8px; position:absolute; right:20px; top:14px;}
+  .settings-btn{
+    width:38px; height:38px; border-radius:50%;
+    background:transparent; border:1px solid var(--line); color:var(--muted);
+    display:flex; align-items:center; justify-content:center; cursor:pointer;
+    transition:all .15s ease;
+  }
+  .settings-btn:hover{ color:var(--teal); border-color:var(--teal); }
+  .settings-btn svg{ width:19px; height:19px; }
+  .nav-btn{
+    background:transparent; border:1px solid var(--line); color:var(--muted);
+    padding:8px 16px; border-radius:20px;
+    font-family:'JetBrains Mono', monospace; font-size:12px;
+    letter-spacing:0.5px; text-transform:uppercase; cursor:pointer;
+    transition:all .15s ease;
+  }
+  .nav-btn:hover{ color:var(--text); border-color:var(--teal); }
+  .nav-btn.active{ color:#fff; background:var(--teal); border-color:var(--teal); font-weight:600;}
+
+  main{ flex:1; display:flex; flex-direction:column; min-height:0; }
+  .view{ display:none; flex:1; flex-direction:column; min-height:0; overflow-y:auto; }
+  .view.active{ display:flex; }
+
+  /* ---------- chat view ---------- */
+  #view-chat{ align-items:center; padding:0; overflow:hidden; }
+  .chat-shell{
+    width:100%; max-width:640px;
+    display:flex; flex-direction:column;
+    flex:1;
+    min-height:0;
+    background:var(--chat-bg);
+    background-image:
+      radial-gradient(circle at 20% 10%, rgba(255,255,255,0.4) 0, transparent 40%),
+      radial-gradient(circle at 80% 90%, rgba(255,255,255,0.3) 0, transparent 40%);
+  }
+  .chat-hero{ text-align:center; padding:16px 20px 10px; background:var(--chat-bg); }
+  .chat-hero h1{
+    font-family:'Montserrat', sans-serif;
+    font-size:15px; font-weight:600; color:var(--text); display:none;
+  }
+  .chat-hero p{ display:none; }
+  .kb-status{
+    display:inline-flex; align-items:center; gap:6px;
+    font-family:'JetBrains Mono', monospace; font-size:10.5px; color:var(--muted);
+    background:rgba(255,255,255,0.7); border-radius:12px; padding:5px 12px;
+  }
+  .kb-status .dot{ width:6px; height:6px; border-radius:50%; background:var(--teal); box-shadow:0 0 6px var(--teal); }
+
+  .messages{
+    flex:1; overflow-y:auto; padding:12px 16px 16px;
+    display:flex; flex-direction:column; gap:8px;
+  }
+  .msg{ max-width:78%; padding:9px 12px; font-size:14.5px; line-height:1.5; border-radius:10px; box-shadow:0 1px 1px rgba(0,0,0,0.08); }
+  .msg.user{
+    align-self:flex-end; background:var(--bubble-user);
+    color:var(--text); border-radius:10px 10px 2px 10px;
+  }
+  .msg.bot{
+    align-self:flex-start; position:relative;
+    background:var(--bubble-bot); color:var(--text);
+    border-radius:10px 10px 10px 2px;
+  }
+  .msg .sources{
+    margin-top:8px; padding-top:6px; border-top:1px solid var(--line);
+    font-family:'JetBrains Mono', monospace; font-size:10px; color:var(--muted);
+    letter-spacing:0.2px;
+  }
+  .msg.empty-note{
+    align-self:center; color:var(--muted); font-size:12.5px; text-align:center;
+    background:rgba(255,255,255,0.75); box-shadow:none; max-width:75%; margin-top:10px;
+  }
+  .typing{ display:flex; gap:4px; align-self:flex-start; padding:12px 16px; background:var(--bubble-bot); border-radius:10px 10px 10px 2px; box-shadow:0 1px 1px rgba(0,0,0,0.08); }
+  .typing span{ width:6px; height:6px; background:var(--muted); border-radius:50%; animation:pulse 1.1s infinite ease-in-out; }
+  .typing span:nth-child(2){ animation-delay:.15s; }
+  .typing span:nth-child(3){ animation-delay:.3s; }
+  @keyframes pulse{ 0%,80%,100%{ opacity:.25; transform:scale(0.8);} 40%{ opacity:1; transform:scale(1);} }
+
+  .composer{
+    display:flex; align-items:center; gap:8px; padding:10px 14px;
+    background:var(--navy-700); border-top:1px solid var(--line);
+  }
+  .composer textarea{
+    flex:1; resize:none; background:#fff; border:1px solid var(--line);
+    border-radius:20px;
+    color:var(--text); font-family:'Montserrat', sans-serif; font-size:14px;
+    padding:11px 16px; height:44px; outline:none;
+  }
+  .composer textarea:focus{ border-color:var(--teal); }
+  .send-btn{
+    background:var(--teal); border:none; color:#fff; font-weight:700;
+    width:44px; height:44px; border-radius:50%; flex-shrink:0;
+    display:flex; align-items:center; justify-content:center;
+    font-size:16px; cursor:pointer;
+  }
+  .send-btn:disabled{ opacity:0.4; cursor:not-allowed; }
+  .send-btn:not(:disabled):hover{ background:var(--teal-dim); }
+
+  /* ---------- admin view ---------- */
+  #view-admin{ padding:32px 24px; align-items:center; }
+  .admin-shell{ width:100%; max-width:720px; }
+  .login-card{ padding:32px 28px; margin-top:40px; }
+  .login-card h2{ font-family:'Big Shoulders Display', sans-serif; font-size:24px; margin-bottom:4px;}
+  .login-card p{ color:var(--muted); font-size:13px; margin-bottom:20px;}
+  .field{ margin-bottom:14px; }
+  .field label{ display:block; font-family:'JetBrains Mono', monospace; font-size:11px; color:var(--teal-dim); text-transform:uppercase; letter-spacing:0.5px; margin-bottom:6px;}
+  .field input{
+    width:100%; background:var(--navy-800); border:1px solid var(--line); color:var(--text);
+    padding:11px 12px; font-size:14px; outline:none; font-family:'Montserrat', sans-serif;
+  }
+  .field input:focus{ border-color:var(--teal); }
+  .primary-btn{
+    background:var(--teal); color:#fff; border:none; font-weight:700;
+    padding:11px 22px; border-radius:22px; font-family:'JetBrains Mono', monospace; font-size:12px;
+    text-transform:uppercase; letter-spacing:0.5px; cursor:pointer; width:100%;
+  }
+  .primary-btn:hover{ background:var(--teal-dim); }
+  .login-error{ color:var(--danger); font-size:12px; margin-top:10px; font-family:'JetBrains Mono', monospace; display:none;}
+
+  .admin-header{ display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; }
+  .admin-header h2{ font-family:'Big Shoulders Display', sans-serif; font-size:26px; }
+  .logout-btn{
+    background:transparent; border:1px solid var(--line); color:var(--muted);
+    padding:7px 14px; font-family:'JetBrains Mono', monospace; font-size:11px; cursor:pointer;
+  }
+  .logout-btn:hover{ color:var(--danger); border-color:var(--danger); }
+
+  .upload-card{ padding:22px; margin-bottom:22px; }
+  .upload-card h3{ font-family:'JetBrains Mono', monospace; font-size:12px; color:var(--teal-dim); text-transform:uppercase; letter-spacing:0.5px; margin-bottom:14px;}
+  .file-drop{
+    border:1px dashed var(--line); padding:18px; text-align:center; font-size:12.5px;
+    color:var(--muted); margin-bottom:14px; cursor:pointer; transition:all .15s;
+  }
+  .file-drop:hover{ border-color:var(--teal); color:var(--text); }
+  .file-drop input{ display:none; }
+
+  .doc-list{ display:flex; flex-direction:column; gap:10px; }
+  .doc-item{
+    display:flex; justify-content:space-between; align-items:center;
+    padding:14px 16px;
+  }
+  .doc-item .info b{ font-size:14px; display:block; }
+  .doc-item .info span{ font-family:'JetBrains Mono', monospace; font-size:10.5px; color:var(--muted); }
+  .del-btn{
+    background:transparent; border:1px solid var(--line); color:var(--muted);
+    padding:6px 12px; font-size:11px; font-family:'JetBrains Mono', monospace; cursor:pointer;
+  }
+  .del-btn:hover{ color:var(--danger); border-color:var(--danger); }
+  .empty-kb{ color:var(--muted); font-size:13px; text-align:center; padding:30px 0; }
+
+  .toast{
+    position:fixed; bottom:22px; left:50%; transform:translateX(-50%) translateY(20px);
+    background:var(--navy-700); border:1px solid var(--teal); color:var(--text);
+    padding:10px 20px; font-size:13px; font-family:'JetBrains Mono', monospace;
+    opacity:0; transition:all .25s ease; pointer-events:none; z-index:50;
+  }
+  .toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+
+  ::-webkit-scrollbar{ width:8px; }
+  ::-webkit-scrollbar-thumb{ background:var(--line); }
+
+  @media (max-width:640px){
+    header{ padding:0 14px; }
+    .brand-mark{ width:min(285px, 78vw); height:min(285px, 78vw); margin:-70px 0; }
+    .nav-btn{ padding:7px 10px; font-size:10.5px; }
+    .msg{ max-width:92%; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand" onclick="switchView('chat')" style="cursor:pointer;">
+    <div class="brand-mark">
+      <img src="https://res.cloudinary.com/dway4iqeh/image/upload/v1787229163/WhatsApp_Image_2026-08-20_at_08.16.18-removebg-preview_qglmzh.png" alt="Logo">
+    </div>
+  </div>
+  <nav>
+    <button class="settings-btn" onclick="confirmClearHistory()" aria-label="Nueva conversación">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path><line x1="9" y1="10" x2="15" y2="10"></line><line x1="12" y1="7" x2="12" y2="13"></line></svg>
+    </button>
+    <button class="settings-btn" data-view="admin" onclick="switchView('admin')" aria-label="Administración">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+    </button>
+  </nav>
+</header>
+
+<main>
+
+  <!-- ============ CHAT VIEW ============ -->
+  <section id="view-chat" class="view active">
+    <div class="chat-shell">
+      <div class="chat-hero">
+        <h1>Consulta técnica</h1>
+        <p>Resuelve dudas de terreno con base en los protocolos y manuales cargados por Kraibe.</p>
+        <div class="kb-status" id="kbStatus"><span class="dot"></span><span id="kbStatusText">Cargando base de conocimiento…</span></div>
+      </div>
+
+      <div class="messages" id="messages">
+        <div class="msg empty-note">Escribe "hola" para comenzar, o consulta directamente un protocolo, procedimiento o checklist técnico.</div>
+      </div>
+
+      <div class="composer">
+        <textarea id="chatInput" placeholder="Escribe tu consulta técnica…" onkeydown="handleComposerKey(event)"></textarea>
+        <button class="send-btn" id="sendBtn" onclick="sendQuery()" aria-label="Enviar">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M3 11.5L20 4L13 20L11 13L3 11.5Z" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ADMIN VIEW ============ -->
+  <section id="view-admin" class="view">
+    <div class="admin-shell">
+
+      <div id="loginBlock">
+        <div class="bracket login-card">
+          <span class="bl"></span><span class="br"></span>
+          <h2>Acceso administrador</h2>
+          <p>Ingresa las credenciales para gestionar la base de conocimiento.</p>
+          <div class="field">
+            <label>Usuario</label>
+            <input type="text" id="loginUser" autocomplete="off">
+          </div>
+          <div class="field">
+            <label>Contraseña</label>
+            <input type="password" id="loginPass" onkeydown="if(event.key==='Enter')doLogin()">
+          </div>
+          <button class="primary-btn" onclick="doLogin()">Ingresar</button>
+          <div class="login-error" id="loginError">Usuario o contraseña incorrectos.</div>
+          <div style="text-align:center; margin-top:14px;">
+            <button class="logout-btn" onclick="switchView('chat')" style="border:none;">← Volver al chat</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="adminBlock" style="display:none;">
+        <div class="admin-header">
+          <h2>Base de conocimiento</h2>
+          <div style="display:flex; gap:8px;">
+            <button class="logout-btn" onclick="switchView('chat')">Volver al chat</button>
+            <button class="logout-btn" onclick="doLogout()">Cerrar sesión</button>
+          </div>
+        </div>
+
+        <div class="bracket upload-card">
+          <span class="bl"></span><span class="br"></span>
+          <h3>Cargar documento</h3>
+          <div class="field">
+            <label>Título del documento</label>
+            <input type="text" id="docTitle" placeholder="Ej: Protocolo de rondas nocturnas — Retail">
+          </div>
+          <div class="field">
+            <label>Contenido</label>
+            <textarea id="docContent" rows="6" placeholder="Pega aquí el texto del manual, protocolo o procedimiento…" style="width:100%; background:var(--navy-800); border:1px solid var(--line); color:var(--text); padding:11px 12px; font-size:13.5px; font-family:'Montserrat',sans-serif; outline:none; resize:vertical;"></textarea>
+          </div>
+          <label class="file-drop" for="fileInput">
+            📄 O arrastra / selecciona un archivo .txt
+            <input type="file" id="fileInput" accept=".txt" onchange="handleFileUpload(event)">
+          </label>
+          <button class="primary-btn" onclick="addDocument()">Agregar a la base de conocimiento</button>
+        </div>
+
+        <div id="docListWrap">
+          <div id="docList" class="doc-list"></div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let isAuthed = false;
+let kbDocs = [];
+let chatHistory = [];
+
+const AUTH_USER = 'botadmin';
+const AUTH_PASS = 'botadmin2026';
+
+// ---------------- view switching ----------------
+function switchView(name){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.querySelectorAll('[data-view]').forEach(b=>b.classList.remove('active'));
+  document.getElementById('view-'+name).classList.add('active');
+  const navBtn = document.querySelector('[data-view="'+name+'"]');
+  if(navBtn) navBtn.classList.add('active');
+  if(name==='admin'){
+    document.getElementById('loginBlock').style.display = isAuthed ? 'none' : 'block';
+    document.getElementById('adminBlock').style.display = isAuthed ? 'block' : 'none';
+    if(isAuthed) renderDocList();
+  }
+}
+
+function doLogin(){
+  const u = document.getElementById('loginUser').value.trim();
+  const p = document.getElementById('loginPass').value;
+  if(u === AUTH_USER && p === AUTH_PASS){
+    isAuthed = true;
+    document.getElementById('loginError').style.display = 'none';
+    document.getElementById('loginBlock').style.display = 'none';
+    document.getElementById('adminBlock').style.display = 'block';
+    renderDocList();
+  } else {
+    document.getElementById('loginError').style.display = 'block';
+  }
+}
+
+function doLogout(){
+  isAuthed = false;
+  document.getElementById('loginUser').value = '';
+  document.getElementById('loginPass').value = '';
+  switchView('admin');
+}
+
+// ---------------- toast ----------------
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2400);
+}
+
+// ---------------- storage ----------------
+async function loadDocs(){
+  if(typeof window.storage === 'undefined'){
+    kbDocs = [];
+    document.getElementById('kbStatusText').textContent = 'Almacenamiento no disponible en este entorno';
+    document.getElementById('kbStatus').style.color = 'var(--danger)';
+    return;
+  }
+  try{
+    const res = await window.storage.get('kb-documents', true);
+    kbDocs = res ? JSON.parse(res.value) : [];
+  }catch(e){
+    kbDocs = [];
+  }
+  updateKbStatus();
+}
+
+async function saveDocs(){
+  try{
+    await window.storage.set('kb-documents', JSON.stringify(kbDocs), true);
+  }catch(e){
+    showToast('Error al guardar. Intenta nuevamente.');
+  }
+}
+
+function updateKbStatus(){
+  const el = document.getElementById('kbStatusText');
+  if(kbDocs.length === 0){
+    el.textContent = 'Sin documentos cargados aún';
+  } else {
+    el.textContent = kbDocs.length + ' documento' + (kbDocs.length>1?'s':'') + ' en la base de conocimiento';
+  }
+}
+
+// ---------------- admin: documents ----------------
+function handleFileUpload(evt){
+  const file = evt.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = (e)=>{
+    document.getElementById('docContent').value = e.target.result;
+    if(!document.getElementById('docTitle').value){
+      document.getElementById('docTitle').value = file.name.replace(/\.txt$/i,'');
+    }
+  };
+  reader.readAsText(file);
+}
+
+async function addDocument(){
+  const title = document.getElementById('docTitle').value.trim();
+  const content = document.getElementById('docContent').value.trim();
+  if(!title || !content){
+    showToast('Completa el título y el contenido.');
+    return;
+  }
+  kbDocs.push({
+    id: 'doc_' + Date.now(),
+    title,
+    content,
+    addedAt: new Date().toISOString()
+  });
+  await saveDocs();
+  document.getElementById('docTitle').value = '';
+  document.getElementById('docContent').value = '';
+  document.getElementById('fileInput').value = '';
+  renderDocList();
+  updateKbStatus();
+  showToast('Documento agregado.');
+}
+
+async function deleteDocument(id){
+  kbDocs = kbDocs.filter(d=>d.id !== id);
+  await saveDocs();
+  renderDocList();
+  updateKbStatus();
+  showToast('Documento eliminado.');
+}
+
+function renderDocList(){
+  const wrap = document.getElementById('docList');
+  if(kbDocs.length === 0){
+    wrap.innerHTML = '<div class="empty-kb">Aún no hay documentos cargados. Agrega el primero arriba.</div>';
+    return;
+  }
+  wrap.innerHTML = kbDocs.map(d=>{
+    const words = d.content.split(/\s+/).length;
+    const date = new Date(d.addedAt).toLocaleDateString('es-CL', {day:'2-digit', month:'2-digit', year:'numeric'});
+    return `<div class="bracket doc-item">
+      <span class="bl"></span><span class="br"></span>
+      <div class="info">
+        <b>${escapeHtml(d.title)}</b>
+        <span>${words} palabras · agregado ${date}</span>
+      </div>
+      <button class="del-btn" onclick="deleteDocument('${d.id}')">Eliminar</button>
+    </div>`;
+  }).join('');
+}
+
+function escapeHtml(str){
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+// ---------------- RAG retrieval ----------------
+function normalizeText(str){
+  return str
+    .toLowerCase()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, ''); // strip accents
+}
+
+function chunkDocument(doc){
+  const MAX_CHUNK = 900;
+  const paragraphs = doc.content.split(/\n\s*\n/).map(p=>p.trim()).filter(Boolean);
+  const rawUnits = paragraphs.length ? paragraphs : [doc.content];
+
+  // further split any oversized paragraph by sentences, then by hard char windows
+  const units = [];
+  for(const p of rawUnits){
+    if(p.length <= MAX_CHUNK){
+      units.push(p);
+      continue;
+    }
+    const sentences = p.split(/(?<=[.!?])\s+/).filter(Boolean);
+    let buf = '';
+    for(const s of sentences){
+      if((buf + ' ' + s).length > MAX_CHUNK && buf){
+        units.push(buf.trim());
+        buf = s;
+      } else {
+        buf = buf ? buf + ' ' + s : s;
+      }
+      // a single "sentence" can itself be huge with no punctuation — hard-split it
+      while(buf.length > MAX_CHUNK){
+        units.push(buf.slice(0, MAX_CHUNK).trim());
+        buf = buf.slice(MAX_CHUNK);
+      }
+    }
+    if(buf) units.push(buf.trim());
+  }
+
+  // merge small consecutive units up to MAX_CHUNK for better context density
+  const chunks = [];
+  let buf = '';
+  for(const u of units){
+    if((buf + '\n\n' + u).length > MAX_CHUNK && buf){
+      chunks.push(buf.trim());
+      buf = u;
+    } else {
+      buf = buf ? buf + '\n\n' + u : u;
+    }
+  }
+  if(buf) chunks.push(buf.trim());
+
+  return chunks.map(c => ({ docTitle: doc.title, text: c }));
+}
+
+function scoreChunk(chunk, queryTerms){
+  const lower = normalizeText(chunk.text);
+  let score = 0;
+  for(const term of queryTerms){
+    if(term.length < 3) continue;
+    const occurrences = lower.split(term).length - 1;
+    score += occurrences;
+  }
+  return score;
+}
+
+function retrieveContext(query, maxChars){
+  const stopwords = new Set(['para','como','cual','cuales','donde','sobre','este','esta','estos','estas','pero','desde','hasta','tiene','tener','cuando','porque','entre','todo','toda','todos','todas','muy','que','los','las','del','con','una','uno','por','sin']);
+  const queryTerms = normalizeText(query)
+    .replace(/[¿?¡!.,;:()"]/g,' ')
+    .split(/\s+/)
+    .filter(t => t.length >= 3 && !stopwords.has(t));
+
+  let allChunks = [];
+  for(const doc of kbDocs){
+    allChunks = allChunks.concat(chunkDocument(doc));
+  }
+  const scored = allChunks
+    .map(c => ({...c, score: scoreChunk(c, queryTerms)}))
+    .filter(c => c.score > 0)
+    .sort((a,b)=> b.score - a.score);
+
+  const selected = [];
+  let total = 0;
+  for(const c of scored){
+    if(total + c.text.length > maxChars) continue;
+    selected.push(c);
+    total += c.text.length;
+    if(selected.length >= 12) break;
+  }
+  return selected;
+}
+
+// ---------------- conversation history (local persistence) ----------------
+const HISTORY_KEY = 'kraibe_chat_history_v1';
+const MAX_HISTORY = 300;
+
+function loadHistoryFromLocal(){
+  try{
+    if(typeof localStorage === 'undefined') return [];
+    const raw = localStorage.getItem(HISTORY_KEY);
+    return raw ? JSON.parse(raw) : [];
+  }catch(e){
+    return [];
+  }
+}
+
+function saveHistoryToLocal(){
+  try{
+    if(typeof localStorage === 'undefined') return;
+    const trimmed = chatHistory.slice(-MAX_HISTORY);
+    localStorage.setItem(HISTORY_KEY, JSON.stringify(trimmed));
+  }catch(e){
+    // storage full or unavailable — conversation still works in-memory for this session
+  }
+}
+
+function confirmClearHistory(){
+  if(confirm('¿Borrar el historial de conversación guardado en este dispositivo? Esta acción no se puede deshacer.')){
+    clearLocalHistory();
+  }
+}
+
+function clearLocalHistory(){
+  chatHistory = [];
+  try{ if(typeof localStorage !== 'undefined') localStorage.removeItem(HISTORY_KEY); }catch(e){}
+  document.getElementById('messages').innerHTML = '<div class="msg empty-note">Escribe "hola" para comenzar, o consulta directamente un protocolo, procedimiento o checklist técnico.</div>';
+  showToast('Historial de conversación borrado en este dispositivo.');
+}
+
+function restoreConversationUI(){
+  if(!chatHistory.length) return;
+  const container = document.getElementById('messages');
+  const emptyNote = container.querySelector('.empty-note');
+  if(emptyNote) emptyNote.remove();
+  const recent = chatHistory.slice(-30); // avoid rendering hundreds of bubbles on load
+  for(const turn of recent){
+    appendMessage('user', turn.query);
+    appendMessage('bot', formatAnswer(turn.answer), turn.sources || '');
+  }
+}
+
+// finds past exchanges relevant to the current query, beyond the recent window,
+// so the assistant can link back to earlier related conversations
+function retrieveRelatedHistory(query, excludeLastN){
+  const stopwords = new Set(['para','como','cual','cuales','donde','sobre','este','esta','estos','estas','pero','desde','hasta','tiene','tener','cuando','porque','entre','todo','toda','todos','todas','muy','que','los','las','del','con','una','uno','por','sin']);
+  const queryTerms = normalizeText(query)
+    .replace(/[¿?¡!.,;:()"]/g,' ')
+    .split(/\s+/)
+    .filter(t => t.length >= 3 && !stopwords.has(t));
+  if(queryTerms.length === 0) return [];
+
+  const candidates = chatHistory.slice(0, Math.max(0, chatHistory.length - excludeLastN));
+  const scored = candidates.map(turn => {
+    const text = normalizeText(turn.query + ' ' + turn.answer);
+    let score = 0;
+    for(const term of queryTerms){
+      score += text.split(term).length - 1;
+    }
+    return {turn, score};
+  }).filter(x => x.score > 0).sort((a,b)=> b.score - a.score);
+
+  return scored.slice(0, 3).map(x => x.turn);
+}
+
+
+function handleComposerKey(evt){
+  if(evt.key === 'Enter' && !evt.shiftKey){
+    evt.preventDefault();
+    sendQuery();
+  }
+}
+
+function appendMessage(role, html, sourcesText){
+  const container = document.getElementById('messages');
+  const emptyNote = container.querySelector('.empty-note');
+  if(emptyNote) emptyNote.remove();
+
+  const div = document.createElement('div');
+  if(role === 'user'){
+    div.className = 'msg user';
+    div.textContent = html;
+  } else {
+    div.className = 'msg bot bracket';
+    div.innerHTML = `<span class="bl"></span><span class="br"></span><div>${html}</div>` +
+      (sourcesText ? `<div class="sources">FUENTES · ${sourcesText}</div>` : '');
+  }
+  container.appendChild(div);
+  container.scrollTop = container.scrollHeight;
+  return div;
+}
+
+function appendTyping(){
+  const container = document.getElementById('messages');
+  const div = document.createElement('div');
+  div.className = 'typing';
+  div.id = 'typingIndicator';
+  div.innerHTML = '<span></span><span></span><span></span>';
+  container.appendChild(div);
+  container.scrollTop = container.scrollHeight;
+}
+
+function removeTyping(){
+  const el = document.getElementById('typingIndicator');
+  if(el) el.remove();
+}
+
+function buildMessagesForApi(query){
+  const recent = chatHistory.slice(-6); // last 6 exchanges, keeps request light
+  const related = retrieveRelatedHistory(query, 6); // older but topically related turns
+  const messages = [];
+
+  if(related.length){
+    const linkSummary = related.map(t => `- Consulta previa: "${t.query}" → Respuesta previa: "${t.answer.slice(0,300)}"`).join('\n');
+    messages.push({
+      role: "user",
+      content: `(Contexto interno — no responder a esto directamente, es solo referencia de conversaciones anteriores relacionadas con la próxima consulta)\n${linkSummary}`
+    });
+    messages.push({
+      role: "assistant",
+      content: "Entendido, tendré presente ese contexto de conversaciones anteriores para la próxima consulta."
+    });
+  }
+
+  for(const turn of recent){
+    messages.push({ role: "user", content: turn.query });
+    messages.push({ role: "assistant", content: turn.answer });
+  }
+  messages.push({ role: "user", content: query });
+  return messages;
+}
+
+async function sendQuery(){
+  const input = document.getElementById('chatInput');
+  const query = input.value.trim();
+  if(!query) return;
+
+  appendMessage('user', query);
+  input.value = '';
+  document.getElementById('sendBtn').disabled = true;
+  appendTyping();
+
+  try{
+    const relevantChunks = kbDocs.length ? retrieveContext(query, 9000) : [];
+
+    let contextBlock, sourcesUsed;
+    if(kbDocs.length === 0){
+      contextBlock = '(La base de conocimiento está vacía por ahora — el administrador aún no ha cargado material técnico.)';
+      sourcesUsed = '';
+    } else if(relevantChunks.length === 0){
+      contextBlock = '(No se encontraron fragmentos con coincidencia directa de palabras clave para esta consulta específica.)';
+      sourcesUsed = '';
+    } else {
+      contextBlock = relevantChunks.map((c,i)=> `[Fragmento ${i+1} — ${c.docTitle}]\n${c.text}`).join('\n\n---\n\n');
+      sourcesUsed = [...new Set(relevantChunks.map(c=>c.docTitle))].join(', ');
+    }
+
+    const systemPrompt = `Eres el asistente técnico de Kraibe Soluciones, un apoyo conversacional para supervisores y administradores de contratos de seguridad privada en Chile.
+
+Tienes dos modos de respuesta:
+
+1) INTERACCIÓN BÁSICA / CONVERSACIONAL: si el mensaje del usuario es un saludo, una despedida, un agradecimiento, una pregunta sobre qué puedes hacer, o cualquier intercambio de cortesía (ej: "hola", "buenas tardes", "gracias", "quién eres", "qué puedes hacer", "eso es todo"), responde de forma natural, breve y cordial, en tono profesional pero cercano. Preséntate como el asistente técnico de Kraibe cuando corresponda, pregunta en qué puedes ayudar, y al cerrar una respuesta útil puedes ofrecer ayuda adicional (ej: "¿Necesitas algo más?"). Para este tipo de mensajes NO necesitas material técnico de respaldo.
+
+2) CONSULTA TÉCNICA: si el usuario pregunta por un procedimiento, protocolo, norma, checklist o cualquier contenido operativo de seguridad, responde ÚNICAMENTE con base en el material técnico entregado abajo. No inventes procedimientos, cifras ni normativa que no esté en el material. Si la base de conocimiento está vacía o el tema no está cubierto, dilo explícitamente y sugiere consultar con el administrador o supervisor a cargo para que cargue ese material. Usa listas o pasos numerados cuando la respuesta sea un procedimiento.
+
+Responde siempre en español, de forma directa y profesional, como corresponde a comunicación operativa de seguridad. No agregues comentarios de cierre innecesarios en respuestas técnicas largas.
+
+MATERIAL TÉCNICO DISPONIBLE:
+${contextBlock}`;
+
+    const response = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-6",
+        max_tokens: 1000,
+        system: systemPrompt,
+        messages: buildMessagesForApi(query)
+      })
+    });
+
+    const data = await response.json();
+    removeTyping();
+
+    let answer = '';
+    if(data && data.content){
+      answer = data.content.map(b => b.type === 'text' ? b.text : '').join('\n').trim();
+    }
+    if(!answer){
+      answer = 'No fue posible generar una respuesta en este momento. Intenta nuevamente.';
+    }
+
+    appendMessage('bot', formatAnswer(answer), sourcesUsed);
+    chatHistory.push({query, answer, sources: sourcesUsed, ts: Date.now()});
+    saveHistoryToLocal();
+  }catch(e){
+    removeTyping();
+    appendMessage('bot', 'Ocurrió un error al procesar la consulta. Verifica tu conexión e intenta nuevamente.');
+  } finally {
+    document.getElementById('sendBtn').disabled = false;
+  }
+}
+
+function formatAnswer(text){
+  return escapeHtml(text)
+    .replace(/\n\n/g, '</p><p>')
+    .replace(/\n/g, '<br>')
+    .replace(/^/, '<p>')
+    .replace(/$/, '</p>')
+    .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+}
+
+// ---------------- init ----------------
+chatHistory = loadHistoryFromLocal();
+restoreConversationUI();
+loadDocs();
+</script>
+
+</body>
+</html>
